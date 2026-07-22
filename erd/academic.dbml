@@ -1,0 +1,67 @@
+// dbdiagram.io 에 붙여넣어 렌더링 → PNG Export 후 리포트에 삽입
+// Project 이름/설명은 다이어그램 상단에 표시됨
+
+Project academic_management {
+  Note: '학사 관리 시스템 ERD'
+}
+
+Table department {
+  dept_id integer [pk, increment]
+  dept_name varchar [not null, unique]
+  office_phone varchar [note: 'NULL 허용']
+  established_year integer
+}
+
+Table professor {
+  prof_id integer [pk, increment]
+  prof_name varchar [not null]
+  dept_id integer [not null, ref: > department.dept_id]
+  title varchar [not null, note: '조교수/부교수/정교수']
+  hire_date date [not null]
+}
+
+Table student {
+  student_id integer [pk, increment, note: '내부 대리키(비노출)']
+  student_no varchar [not null, unique, note: '표시용 학번, 개인정보성이라 PK로 쓰지 않음']
+  student_name varchar [not null]
+  dept_id integer [not null, ref: > department.dept_id]
+  admission_date date [not null]
+  birth_date date [not null]
+  phone varchar [note: 'NULL 허용']
+  status varchar [not null, note: '재학/휴학/졸업']
+}
+
+Table course {
+  course_id integer [pk, increment]
+  course_name varchar [not null]
+  prof_id integer [not null, ref: > professor.prof_id]
+  credit integer [not null, note: '1~3']
+  capacity integer [not null, note: '수강 정원 (여석 계산용)']
+  semester varchar [not null, note: '예: 2024-1']
+}
+
+Table enrollment {
+  enroll_id integer [pk, increment]
+  student_id integer [not null, ref: > student.student_id]
+  course_id integer [not null, ref: > course.course_id]
+  enroll_date date [not null]
+  grade integer [note: 'NULL=수강중, 0~100']
+
+  Indexes {
+    (student_id, course_id) [unique, note: '동일 과목 중복 수강 방지']
+  }
+}
+
+// ── 범례(Legend) ─────────────────────────────
+Table LEGEND_범례 {
+  기호 varchar [note: '설명']
+  Note: '''
+  [범례]
+  - pk : 기본키(Primary Key)
+  - ref: > : 외래키(Foreign Key), 화살표가 참조 대상(1) 쪽을 향함
+  - 관계 표기: 1 ──< N (한 학과에 여러 학생/교수, 한 교수에 여러 과목)
+  - 학생 × 과목 다대다 → enrollment 교차 테이블로 해소
+  - not null / unique : 필수·유일 제약
+  - PK는 개인정보와 무관한 대리키(SERIAL). 학번은 UNIQUE 일반 컬럼(PK 아님)
+  '''
+}
