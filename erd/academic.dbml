@@ -53,15 +53,14 @@ Table enrollment {
 }
 
 // ── 범례(Legend) ─────────────────────────────
-Table LEGEND_범례 {
-  기호 varchar [note: '설명']
-  Note: '''
-  [범례]
-  - pk : 기본키(Primary Key)
-  - ref: > : 외래키(Foreign Key), 화살표가 참조 대상(1) 쪽을 향함
-  - 관계 표기: 1 ──< N (한 학과에 여러 학생/교수, 한 교수에 여러 과목)
-  - 학생 × 과목 다대다 → enrollment 교차 테이블로 해소
-  - not null / unique : 필수·유일 제약
-  - PK는 개인정보와 무관한 대리키(SERIAL). 학번은 UNIQUE 일반 컬럼(PK 아님)
-  '''
+// Note{} 블록(Sticky Note)은 dbdiagram.io 유료(Personal Pro) 플랜 전용이라
+// 무료 플랜에서는 렌더링되지 않는다. 대신 "컬럼 타입 자리"에 설명을 직접 넣는다 —
+// 컬럼명/타입은 항상 평문으로 표시되고 클릭·호버가 필요 없으므로 플랜과 무관하게 항상 보인다.
+Table "범례_LEGEND" {
+  "pk" "기본키(Primary Key)"
+  "ref: >" "외래키(FK), 화살표가 참조 대상(1) 쪽을 향함"
+  "1 ──< N" "카디널리티 표기: 1(학과) 대 N(학생/교수/과목)"
+  "N:M 해소" "학생 × 과목 다대다 → enrollment 교차 테이블로 해소"
+  "not null / unique" "필수 · 유일 제약"
+  "PK 설계 원칙" "개인정보 무관 대리키(SERIAL). 학번(student_no)은 UNIQUE 일반 컬럼(PK 아님)"
 }
